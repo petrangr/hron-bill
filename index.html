@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Υπολογιστής Λογαριασμού Ρεύματος – ΗΡΩΝ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; }
+
+  header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    color: white;
+    padding: 22px 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  header .logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #fff;
+  }
+  header .logo span { color: #f9a825; }
+  header p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+
+  .container { max-width: 960px; margin: 28px auto; padding: 0 16px 40px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 13px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 18px; }
+
+  .card-header.blue   { background: #1a237e; color: white; }
+  .card-header.orange { background: #f9a825; color: #222; }
+  .card-header.green  { background: #2e7d32; color: white; }
+  .card-header.gray   { background: #546e7a; color: white; }
+  .card-header.red    { background: #b71c1c; color: white; }
+  .card-header.teal   { background: #00695c; color: white; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 7px;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    background: #fafafa;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #1a237e;
+    background: white;
+  }
+  .form-group .hint {
+    font-size: 11px;
+    color: #888;
+    margin-top: 3px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+    margin: 16px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid #eee;
+  }
+
+  /* Results */
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid #f5f5f5;
+    font-size: 14px;
+    gap: 12px;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .label { color: #444; flex: 1; line-height: 1.4; }
+  .result-row .value { font-weight: 600; white-space: nowrap; color: #222; }
+  .result-row.sub { padding-left: 14px; }
+  .result-row.sub .label { color: #666; font-size: 13px; }
+  .result-row.sub .value { font-size: 13px; color: #444; font-weight: 500; }
+  .result-row.section-total .label { font-weight: 700; color: #1a237e; }
+  .result-row.section-total .value { font-weight: 700; color: #1a237e; }
+
+  .total-box {
+    background: linear-gradient(135deg, #1a237e, #283593);
+    border-radius: 12px;
+    padding: 22px 24px;
+    color: white;
+    text-align: center;
+    margin-top: 20px;
+    box-shadow: 0 4px 16px rgba(26,35,126,0.3);
+  }
+  .total-box .label { font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+  .total-box .amount { font-size: 52px; font-weight: 900; margin: 8px 0 4px; letter-spacing: -2px; }
+  .total-box .sub-amounts {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 12px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .total-box .sub-amounts div { text-align: center; }
+  .total-box .sub-amounts .val { font-weight: 700; font-size: 16px; display: block; }
+
+  .btn-calc {
+    width: 100%;
+    background: linear-gradient(135deg, #f9a825, #fbc02d);
+    color: #1a237e;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+  .btn-calc:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-calc:active { transform: translateY(0); }
+
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .rates-toggle {
+    text-align: center;
+    margin: 14px 0 4px;
+  }
+  .rates-toggle a {
+    color: #1a237e;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  #rates-section { display: none; }
+  #rates-section.open { display: block; }
+
+  .kwh-display {
+    background: #e8eaf6;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #1a237e;
+    font-weight: 600;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .info-note {
+    background: #fff3e0;
+    border-left: 3px solid #f9a825;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #555;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">⚡ <span>ΗΡΩΝ</span></div>
+    <p>Υπολογιστής Λογαριασμού Ρεύματος · Blue Generous Max Home 2</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: INPUTS -->
+    <div>
+
+      <!-- Κατανάλωση -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header blue">⚡ Κατανάλωση &amp; Παροχή</div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Ημερήσια Κατανάλωση (kWh)</label>
+            <input type="number" id="kwh_day" value="516" min="0" step="1" oninput="calculate()">
+            <div class="hint">Κωδ. Τιμολογίου 11 (ημέρα)</div>
+          </div>
+          <div class="form-group">
+            <label>Νυχτερινή Κατανάλωση (kWh)</label>
+            <input type="number" id="kwh_night" value="194" min="0" step="1" oninput="calculate()">
+            <div class="hint">Κωδ. Τιμολογίου 13 (νύχτα) — βάλτε 0 αν δεν έχετε νυχτερινό</div>
+          </div>
+          <div class="form-group">
+            <label>Αριθμός Ημερών Περιόδου</label>
+            <input type="number" id="days" value="31" min="1" max="92" oninput="calculate()">
+          </div>
+          <div class="form-group">
+            <label>Συμφωνηθείσα Ισχύς (kVA)</label>
+            <input type="number" id="kva" value="25" min="1" max="100" oninput="calculate()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Ακίνητο -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header orange">🏠 Στοιχεία Ακινήτου (για Δημοτικά)</div>
+        <div class="card-body">
+          <div class="info-note">
+            Τα δημοτικά τέλη υπολογίζονται βάσει τετραγωνικών και ζώνης. Αν δεν ξέρετε, αφήστε τις προεπιλεγμένες τιμές.
+          </div>
+          <div class="form-group">
+            <label>Τ.Μ. για Δημοτικά Τέλη (ΔΤ)</label>
+            <input type="number" id="sqm_dt" value="163" min="0" oninput="calculate()">
+          </div>
+          <div class="form-group">
+            <label>Τ.Μ. για Δημοτικό Φόρο &amp; ΤΑΠ</label>
+            <input type="number" id="sqm_tap" value="218" min="0" oninput="calculate()">
+          </div>
+          <div class="form-group">
+            <label>Τιμή Ζώνης Ακινήτου (€/τ.μ.)</label>
+            <input type="number" id="zone_price" value="1300" min="0" step="100" oninput="calculate()">
+            <div class="hint">Βρείτε τη τιμή ζώνης από την εφορία ή το Taxisnet</div>
+          </div>
+          <div class="form-group">
+            <label>Συντελεστής Παλαιότητας</label>
+            <input type="number" id="age_factor" value="0.70" min="0.4" max="1.25" step="0.05" oninput="calculate()">
+            <div class="hint">0.40–1.25 ανάλογα ηλικία κτιρίου</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Τιμοκατάλογος -->
+      <div class="card">
+        <div class="card-header gray">⚙️ Τιμοκατάλογος (επεξεργάσιμος)</div>
+        <div class="card-body">
+          <div class="rates-toggle"><a onclick="toggleRates()">▶ Εμφάνιση / Απόκρυψη τιμών</a></div>
+          <div id="rates-section">
+            <div class="section-title">Χρεώσεις Προμήθειας</div>
+            <div class="form-group">
+              <label>Πάγια Χρέωση (€ / περίοδο)</label>
+              <input type="number" id="r_pagios" value="10.23" step="0.01" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Τιμή Προμήθειας (€/kWh)</label>
+              <input type="number" id="r_supply" value="0.09450" step="0.0001" oninput="calculate()">
+            </div>
+
+            <div class="section-title">ΑΔΜΗΕ (Μεταφορά)</div>
+            <div class="form-group">
+              <label>Τέλος Μεταφοράς kVA (€/kVA/έτος)</label>
+              <input type="number" id="r_admie_kva" value="0.00000" step="0.0001" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Τέλος Μεταφοράς (€/kWh)</label>
+              <input type="number" id="r_admie_kwh" value="0.01151" step="0.00001" oninput="calculate()">
+            </div>
+
+            <div class="section-title">ΔΕΔΔΗΕ (Διανομή)</div>
+            <div class="form-group">
+              <label>Τέλος Διανομής kVA (€/kVA/έτος)</label>
+              <input type="number" id="r_deddie_kva" value="6.21000" step="0.01" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Τέλος Διανομής (€/kWh)</label>
+              <input type="number" id="r_deddie_kwh" value="0.00339" step="0.00001" oninput="calculate()">
+            </div>
+
+            <div class="section-title">Άλλες Ρυθμιζόμενες</div>
+            <div class="form-group">
+              <label>ΕΤΜΕΑΡ (€/kWh)</label>
+              <input type="number" id="r_etmear" value="0.01700" step="0.00001" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>ΥΚΩ χαμηλό τιμολόγιο (€/kWh)</label>
+              <input type="number" id="r_yko_low" value="0.00690" step="0.00001" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>ΥΚΩ υψηλό τιμολόγιο (€/kWh)</label>
+              <input type="number" id="r_yko_high" value="0.05000" step="0.0001" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Κατώφλι ΥΚΩ ημερήσιας (kWh)</label>
+              <input type="number" id="r_yko_threshold" value="413" step="1" oninput="calculate()">
+              <div class="hint">kWh πάνω από τα οποία ισχύει το υψηλό ΥΚΩ</div>
+            </div>
+
+            <div class="section-title">Συμπληρωματικές</div>
+            <div class="form-group">
+              <label>ΕΦΚ (€/kWh)</label>
+              <input type="number" id="r_efk" value="0.002197" step="0.0001" oninput="calculate()">
+            </div>
+
+            <div class="section-title">Δημοτικά</div>
+            <div class="form-group">
+              <label>Δημοτικά Τέλη (€/τ.μ./έτος)</label>
+              <input type="number" id="r_dt" value="1.86" step="0.01" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Δημοτικός Φόρος (€/τ.μ./έτος)</label>
+              <input type="number" id="r_df" value="0.40" step="0.01" oninput="calculate()">
+            </div>
+            <div class="form-group">
+              <label>Συντελεστής ΤΑΠ (€/τ.μ./έτος)</label>
+              <input type="number" id="r_tap" value="0.00035" step="0.00001" oninput="calculate()">
+            </div>
+
+            <div class="section-title">ΕΡΤ</div>
+            <div class="form-group">
+              <label>Τέλος ΕΡΤ (€/έτος)</label>
+              <input type="number" id="r_ert" value="36.00" step="0.50" oninput="calculate()">
+            </div>
+          </div>
+
+          <button class="btn-calc" onclick="calculate()">🔄 Υπολογισμός</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+      <div class="card">
+        <div class="card-header green">📄 Ανάλυση Λογαριασμού</div>
+        <div class="card-body" id="results">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleRates() {
+  const el = document.getElementById('rates-section');
+  el.classList.toggle('open');
+}
+
+function v(id) {
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function fmt(n) {
+  return n.toFixed(2) + ' €';
+}
+
+function row(label, value, isSub, isSectionTotal) {
+  let cls = 'result-row';
+  if (isSub) cls += ' sub';
+  if (isSectionTotal) cls += ' section-total';
+  return `<div class="${cls}"><span class="label">${label}</span><span class="value">${fmt(value)}</span></div>`;
+}
+
+function calculate() {
+  const kwh_day   = v('kwh_day');
+  const kwh_night = v('kwh_night');
+  const kwh_total = kwh_day + kwh_night;
+  const days      = v('days');
+  const kva       = v('kva');
+  const sqm_dt    = v('sqm_dt');
+  const sqm_tap   = v('sqm_tap');
+  const zone_price = v('zone_price');
+  const age_factor = v('age_factor');
+
+  const r_pagios      = v('r_pagios');
+  const r_supply      = v('r_supply');
+  const r_admie_kva   = v('r_admie_kva');
+  const r_admie_kwh   = v('r_admie_kwh');
+  const r_deddie_kva  = v('r_deddie_kva');
+  const r_deddie_kwh  = v('r_deddie_kwh');
+  const r_etmear      = v('r_etmear');
+  const r_yko_low     = v('r_yko_low');
+  const r_yko_high    = v('r_yko_high');
+  const r_yko_thresh  = v('r_yko_threshold');
+  const r_efk         = v('r_efk');
+  const r_dt          = v('r_dt');
+  const r_df          = v('r_df');
+  const r_tap_rate    = v('r_tap');
+  const r_ert         = v('r_ert');
+
+  // ── A: Χρεώσεις Προμήθειας ──
+  const supply_energy = kwh_total * r_supply;
+  const A = r_pagios + supply_energy;
+
+  // ── B: Ρυθμιζόμενες ──
+  const admie_kva  = kva * r_admie_kva * (days / 365);
+  const admie_kwh  = kwh_total * r_admie_kwh;
+  const deddie_kva = kva * r_deddie_kva * (days / 365);
+  const deddie_kwh = kwh_total * r_deddie_kwh;
+  const etmear     = kwh_total * r_etmear;
+
+  // ΥΚΩ – tiered for day, low rate for night
+  const yko_day_low  = Math.min(kwh_day, r_yko_thresh) * r_yko_low;
+  const yko_day_high = Math.max(0, kwh_day - r_yko_thresh) * r_yko_high;
+  const yko_night    = kwh_night * r_yko_low;
+  const yko          = yko_day_low + yko_day_high + yko_night;
+
+  const B = admie_kva + admie_kwh + deddie_kva + deddie_kwh + etmear + yko;
+
+  // ── Γ: Συμπληρωματικές ──
+  const base_for_5pml = A + B - r_pagios; // χωρίς πάγιο (energy charges)
+  const eid_telos     = base_for_5pml * 0.005;
+  const efk           = kwh_total * r_efk;
+  const C             = eid_telos + efk;
+
+  // ── Δ: Εργασίες ΔΕΔΔΗΕ ──
+  const D = 0;
+
+  // ── Ε: Δημοτικά ──
+  const dt  = sqm_dt  * r_dt * (days / 365);
+  const df  = sqm_tap * r_df * (days / 365);
+  const tap = sqm_tap * zone_price * age_factor * r_tap_rate * (days / 365);
+  const E   = dt + df + tap;
+
+  // ── ΣΤ: ΕΡΤ ──
+  const F = r_ert * (days / 365);
+
+  // ── ΦΠΑ 6% (επί ενέργειας + ρυθμιζόμενες + συμπληρωματικές) ──
+  const vat_base = A + B + C + D;
+  const vat      = vat_base * 0.06;
+
+  const other_charges = E + F;
+  const grand_total   = A + B + C + D + E + F + vat;
+
+  // ─── BUILD HTML ───
+  let html = `
+    <div class="kwh-display">
+      <span>⚡ Σύνολο: <b>${kwh_total} kWh</b></span>
+      <span>☀️ Ημερήσια: <b>${kwh_day} kWh</b></span>
+      <span>🌙 Νυχτερινή: <b>${kwh_night} kWh</b></span>
+      <span>📅 Ημέρες: <b>${days}</b></span>
+    </div>
+  `;
+
+  // A
+  html += `<div class="section-title"><span class="badge" style="background:#1a237e;color:white">A</span> Χρεώσεις Προμήθειας</div>`;
+  html += row('Πάγια χρέωση περιόδου', r_pagios, true);
+  html += row(`Χρέωση προμήθειας (${kwh_total} kWh × ${r_supply} €/kWh)`, supply_energy, true);
+  html += row('Σύνολο Προμήθειας', A, false, true);
+
+  // B
+  html += `<div class="section-title" style="margin-top:14px"><span class="badge" style="background:#1565c0;color:white">B</span> Ρυθμιζόμενες Χρεώσεις</div>`;
+  if (admie_kva > 0)
+    html += row(`ΑΔΜΗΕ – ισχύς (${kva} kVA × ${r_admie_kva} × ${days}/365)`, admie_kva, true);
+  html += row(`ΑΔΜΗΕ – ενέργεια (${kwh_total} kWh × ${r_admie_kwh})`, admie_kwh, true);
+  if (deddie_kva > 0)
+    html += row(`ΔΕΔΔΗΕ – ισχύς (${kva} kVA × ${r_deddie_kva} × ${days}/365)`, deddie_kva, true);
+  html += row(`ΔΕΔΔΗΕ – ενέργεια (${kwh_total} kWh × ${r_deddie_kwh})`, deddie_kwh, true);
+  html += row(`ΕΤΜΕΑΡ (${kwh_total} kWh × ${r_etmear})`, etmear, true);
+
+  // YKO details
+  let yko_str = '';
+  if (kwh_day <= r_yko_thresh) {
+    yko_str = `${kwh_day} kWh × ${r_yko_low}`;
+  } else {
+    yko_str = `${r_yko_thresh} kWh × ${r_yko_low} + ${kwh_day - r_yko_thresh} kWh × ${r_yko_high}`;
+  }
+  if (kwh_night > 0) yko_str += ` + ${kwh_night} kWh × ${r_yko_low} (νύχτα)`;
+  html += row(`ΥΚΩ (${yko_str})`, yko, true);
+  html += row('Σύνολο Ρυθμιζόμενων', B, false, true);
+
+  // C
+  html += `<div class="section-title" style="margin-top:14px"><span class="badge" style="background:#546e7a;color:white">Γ</span> Συμπληρωματικές</div>`;
+  html += row(`Ειδικό Τέλος 5‰ Ν.2093/92 (${base_for_5pml.toFixed(2)} × 5‰)`, eid_telos, true);
+  html += row(`ΕΦΚ (${kwh_total} kWh × ${r_efk})`, efk, true);
+  html += row('Σύνολο Συμπληρωματικών', C, false, true);
+
+  // E
+  html += `<div class="section-title" style="margin-top:14px"><span class="badge" style="background:#6a1b9a;color:white">Ε</span> Χρεώσεις Δήμου</div>`;
+  html += row(`Δημοτικά Τέλη (${sqm_dt} τ.μ. × ${r_dt} × ${days}/365)`, dt, true);
+  html += row(`Δημοτικός Φόρος (${sqm_tap} τ.μ. × ${r_df} × ${days}/365)`, df, true);
+  html += row(`ΤΑΠ (${sqm_tap} τ.μ. × ${zone_price}€ × ${age_factor} × ${r_tap_rate} × ${days}/365)`, tap, true);
+  html += row('Σύνολο Δημοτικών', E, false, true);
+
+  // F
+  html += `<div class="section-title" style="margin-top:14px"><span class="badge" style="background:#00695c;color:white">ΣΤ</span> Τέλος ΕΡΤ</div>`;
+  html += row(`ΕΡΤ (${r_ert}€/έτος × ${days}/365)`, F, true);
+
+  // VAT
+  html += `<div class="section-title" style="margin-top:14px">ΦΠΑ</div>`;
+  html += row(`ΦΠΑ 6% (επί ${vat_base.toFixed(2)} €)`, vat, true);
+
+  // GRAND TOTAL
+  html += `
+    <div class="total-box">
+      <div class="label">Τελικό Ποσό Πληρωμής</div>
+      <div class="amount">${grand_total.toFixed(2)} €</div>
+      <div class="sub-amounts">
+        <div><span class="val">${(A + B + C).toFixed(2)} €</span>Κόστος Ενέργειας</div>
+        <div><span class="val">${other_charges.toFixed(2)} €</span>Λοιπές Χρεώσεις</div>
+        <div><span class="val">${vat.toFixed(2)} €</span>ΦΠΑ 6%</div>
+      </div>
+      <div style="margin-top:14px;font-size:12px;opacity:0.7">
+        ${(kwh_total / days).toFixed(3)} kWh/ημέρα &nbsp;·&nbsp;
+        ${(grand_total / kwh_total).toFixed(4)} €/kWh μέση τιμή
+      </div>
+    </div>
+  `;
+
+  document.getElementById('results').innerHTML = html;
+}
+
+// Run on load
+calculate();
+</script>
+</body>
+</html>
